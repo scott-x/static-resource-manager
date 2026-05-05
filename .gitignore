@@ -1,0 +1,28 @@
+# Binary
+srm
+srm.exe
+
+# Uploads (user content)
+uploads/
+
+# Data (user content)
+data/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Go
+vendor/
+*.test
+coverage.txt
+
+# Env
+.env
+.env.local

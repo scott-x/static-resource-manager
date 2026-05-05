@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片管理</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --bg: #fafafa;
+            --surface: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --text: #1f2937;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+            --radius: 12px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        
+        /* ============= LOGIN ============= */
+        .login-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .login-box {
+            background: white;
+            padding: 3rem;
+            border-radius: var(--radius);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+        }
+        
+        .login-box h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .login-box p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+        
+        .login-box input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            outline: none;
+        }
+        
+        .login-box input:focus { border-color: var(--primary); }
+        
+        .login-box button {
+            width: 100%;
+            padding: 0.875rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        
+        .login-box button:hover { background: var(--primary-hover); }
+        
+        .login-error {
+            background: #fef2f2;
+            color: var(--danger);
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            display: none;
+        }
+        
+        .hidden { display: none !important; }
+        
+        /* ============= MAIN APP ============= */
+        .app-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .header-title:hover { color: var(--primary); }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+        }
+        .btn-ghost:hover { background: var(--bg); color: var(--text); }
+        
+        .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.8rem; }
+        
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        /* ============= NAV TABS ============= */
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+        
+        .nav-tab {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: all 0.2s;
+        }
+        
+        .nav-tab:hover { background: var(--bg); color: var(--text); }
+        
+        .nav-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* ============= DASHBOARD ============= */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        
+        .stat-card.success .stat-value { color: var(--success); }
+        .stat-card.primary .stat-value { color: var(--primary); }
+        
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+        
+        /* ============= LOGIN HISTORY ============= */
+        .history-table {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .history-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .history-table th,
+        .history-table td {
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.875rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .history-table th {
+            background: var(--bg);
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        
+        .history-table tr:last-child td { border-bottom: none; }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-badge.success { background: #dcfce7; color: var(--success); }
+        .status-badge.fail { background: #fef2f2; color: var(--danger); }
+        
+        .history-empty {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+        
+        /* ============= FOLDERS + IMAGES ============= */
+        .content-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 2rem;
+        }
+        
+        .sidebar {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        
+        .sidebar-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .folder-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .folder-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.625rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 0.875rem;
+        }
+        
+        .folder-item:hover { background: var(--bg); }
+        
+        .folder-item.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .folder-item .folder-name {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .folder-item .folder-name span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .folder-item .folder-count {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-right: 0.5rem;
+        }
+        
+        .folder-item .folder-delete {
+            opacity: 0;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.7rem;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 4px;
+            color: inherit;
+            cursor: pointer;
+        }
+        
+        .folder-item:hover .folder-delete { opacity: 1; }
+        .folder-item.active .folder-delete { background: rgba(255,255,255,0.3); }
+        
+        .folder-add {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        .folder-add input {
+            flex: 1;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            outline: none;
+        }
+        
+        .folder-add input:focus { border-color: var(--primary); }
+        
+        .folder-add button {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.8rem;
+        }
+        
+        .images-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+        
+        .images-header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .image-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .image-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+        }
+        
+        .image-preview {
+            aspect-ratio: 1;
+            overflow: hidden;
+            background: var(--bg);
+            cursor: pointer;
+        }
+        
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .image-info {
+            padding: 1rem;
+        }
+        
+        .image-name {
+            font-size: 0.875rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 0.25rem;
+        }
+        
+        .image-meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        .image-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .image-actions button {
+            flex: 1;
+            padding: 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-copy { background: var(--bg); color: var(--text); }
+        .btn-copy:hover { background: var(--border); }
+        
+        .btn-delete { background: #fef2f2; color: var(--danger); }
+        .btn-delete:hover { background: #fee2e2; }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        /* ============= PAGINATION ============= */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .pagination button {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+        
+        .pagination button:hover:not(:disabled) {
+            background: var(--bg);
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .pagination .page-info {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            padding: 0 1rem;
+        }
+        
+        /* ============= MOVE MODAL ============= */
+        .move-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+        }
+        
+        .move-modal.active { display: flex; }
+        
+        .move-modal-content {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .move-modal h3 {
+            margin-bottom: 1rem;
+        }
+        
+        .move-modal select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .move-modal-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+        
+        /* ============= SETTINGS ============= */
+        .settings-section {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .settings-section h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .settings-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .settings-row input {
+            flex: 1;
+            padding: 0.625rem 0.875rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            outline: none;
+        }
+        
+        .settings-row input:focus { border-color: var(--primary); }
+        
+        .key-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .key-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: var(--bg);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .key-item:hover { background: var(--border); }
+        
+        .key-item code {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            word-break: break-all;
+        }
+        
+        .key-item button {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+            background: #fef2f2;
+            color: var(--danger);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        /* ============= TOAST ============= */
+        #toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+        
+        .toast {
+            background: var(--text);
+            color: white;
+            padding: 0.875rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        /* ============= LIGHTBOX ============= */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .lightbox.active { display: flex; }
+        
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        
+        .lightbox-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-wrap hidden">
+        <div class="login-box">
+            <h1>🖼️ 图片管理</h1>
+            <p>输入密码登录</p>
+            <div id="loginError" class="login-error"></div>
+            <input type="password" id="loginPassword" placeholder="密码" onkeypress="if(event.key==='Enter')doLogin()">
+            <button onclick="doLogin()">登录</button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="hidden">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <a href="#" class="header-title" onclick="showTab('images'); return false;">🖼️ 图片管理</a>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-ghost" onclick="doLogout()">退出</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Navigation -->
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showTab('dashboard')">📊 仪表盘</button>
+                <button class="nav-tab" onclick="showTab('images')">🖼️ 图片</button>
+                <button class="nav-tab" onclick="showTab('settings')">⚙️ 设置</button>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboardTab">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">图片总数</div>
+                        <div class="stat-value" id="statImages">-</div>
+                    </div>
+                    <div class="stat-card primary">
+                        <div class="stat-label">存储总量</div>
+                        <div class="stat-value" id="statSize">-</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-label">登录次数</div>
+                        <div class="stat-value" id="statLogins">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">活跃会话</div>
+                        <div class="stat-value" id="statSessions">-</div>
+                    </div>
+                </div>
+
+                <h3 class="section-title">📝 最近登录记录</h3>
+                <div class="history-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>IP</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody">
+                            <tr><td colspan="3" class="history-empty">加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Images Tab -->
+            <div id="imagesTab" class="hidden">
+                <div class="content-layout">
+                    <!-- Sidebar with folders -->
+                    <div class="sidebar">
+                        <div class="sidebar-title">📁 文件夹</div>
+                        <div class="folder-list" id="folderList"></div>
+                        <div class="folder-add">
+                            <input type="text" id="newFolderName" placeholder="新建文件夹" onkeypress="if(event.key==='Enter')createFolder()">
+                            <button class="btn btn-primary btn-sm" onclick="createFolder()">+</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Images area -->
+                    <div class="images-area">
+                        <div class="images-header">
+                            <h2 class="section-title mb-0" id="currentFolderName">🖼️ 全部图片</h2>
+                            <div class="images-header-right">
+                                <span class="image-count" id="imageCount"></span>
+                                <select id="sortSelect" onchange="changeSort()" style="padding:0.4rem 0.6rem;border:1px solid var(--border);border-radius:6px;font-size:0.8rem;">
+                                    <option value="created_at-desc">时间 ↓</option>
+                                    <option value="created_at-asc">时间 ↑</option>
+                                    <option value="name-asc">名称 A-Z</option>
+                                    <option value="name-desc">名称 Z-A</option>
+                                    <option value="size-desc">大小 ↓</option>
+                                    <option value="size-asc">大小 ↑</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="pagination" id="pagination"></div>
+                        <div class="image-grid" id="imageGrid"></div>
+                        <div class="empty-state" id="emptyState" style="display:none;">
+                            <div class="empty-state-icon">📭</div>
+                            <p id="emptyText">暂无图片</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settingsTab" class="hidden">
+                <div class="settings-section">
+                    <h3>🔑 API Keys</h3>
+                    <div class="settings-row">
+                        <input type="text" id="newKeyName" placeholder="给 Key 起个名字（如：生产环境）" style="flex:1">
+                        <button class="btn btn-primary" onclick="addApiKey()">+ 生成新 Key</button>
+                    </div>
+                    <div class="key-list" id="apiKeyList"></div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>🔗 图片链接设置</h3>
+                    <div class="settings-row">
+                        <input type="text" id="baseUrlInput" placeholder="例如: https://your-domain.com" style="flex:1">
+                        <button class="btn btn-primary" onclick="saveBaseUrl()">保存</button>
+                    </div>
+                    <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:0.5rem;">复制图片链接时使用的域名，留空则自动获取当前地址</p>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>🔐 修改密码</h3>
+                    <div class="settings-row">
+                        <input type="password" id="oldPassword" placeholder="当前密码">
+                    </div>
+                    <div class="settings-row">
+                        <input type="password" id="newPassword" placeholder="新密码">
+                    </div>
+                    <button class="btn btn-primary" onclick="changePassword()">修改密码</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <span class="lightbox-close">×</span>
+        <img id="lightboxImg" src="">
+    </div>
+
+    <!-- Move Modal -->
+    <div class="move-modal" id="moveModal">
+        <div class="move-modal-content">
+            <h3>📁 移动图片到...</h3>
+            <select id="moveFolderSelect"></select>
+            <div class="move-modal-actions">
+                <button class="btn btn-ghost" onclick="closeMoveModal()">取消</button>
+                <button class="btn btn-primary" onclick="confirmMove()">移动</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <script>
+        const API = '/api';
+        let sessionToken = localStorage.getItem('session_token') || '';
+        let currentFolder = '';
+        let currentPage = 1;
+        let totalPages = 1;
+        let moveTargetId = '';
+        let foldersCache = [];
+        let baseUrl = '';
+        let currentSort = 'created_at-desc';
+
+        // ============= AUTH =============
+        async function checkAuth() {
+            try {
+                await fetch(`${API}/auth/status`);
+                showMainApp();
+            } catch {
+                showLoginScreen();
+            }
+        }
+
+        function showLoginScreen() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+        }
+
+        function showMainApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            loadDashboard();
+        }
+
+        async function doLogin() {
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            try {
+                const res = await fetch(`${API}/login`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({password})
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    sessionToken = data.token;
+                    localStorage.setItem('session_token', sessionToken);
+                    showMainApp();
+                } else {
+                    errorDiv.textContent = data.error || '登录失败';
+                    errorDiv.style.display = 'block';
+                }
+            } catch {
+                errorDiv.textContent = '连接失败';
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        async function doLogout() {
+            await fetch(`${API}/logout`, {method: 'POST'}).catch(()=>{});
+            sessionToken = '';
+            localStorage.removeItem('session_token');
+            showLoginScreen();
+        }
+
+        // ============= API =============
+        async function apiRequest(url, options = {}) {
+            const headers = {...options.headers};
+            if (sessionToken) headers['Authorization'] = `Session ${sessionToken}`;
+            
+            const res = await fetch(url, {...options, headers});
+            if (res.status === 401) {
+                showLoginScreen();
+                throw new Error('Unauthorized');
+            }
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error);
+            return data;
+        }
+
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.textContent = msg;
+            document.getElementById('toast').appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+        }
+
+        // ============= TABS =============
+        function showTab(tab) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.nav-tab[onclick="showTab('${tab}')"]`).classList.add('active');
+            
+            document.getElementById('dashboardTab').classList.add('hidden');
+            document.getElementById('imagesTab').classList.add('hidden');
+            document.getElementById('settingsTab').classList.add('hidden');
+            
+            if (tab === 'dashboard') {
+                document.getElementById('dashboardTab').classList.remove('hidden');
+                loadDashboard();
+            } else if (tab === 'images') {
+                document.getElementById('imagesTab').classList.remove('hidden');
+                loadFolders();
+                loadImages();
+            } else {
+                document.getElementById('settingsTab').classList.remove('hidden');
+                loadApiKeys();
+                loadBaseUrl();
+            }
+        }
+
+        // ============= DASHBOARD =============
+        async function loadDashboard() {
+            try {
+                const data = await apiRequest('/admin/stats');
+                document.getElementById('statImages').textContent = data.total_images || 0;
+                document.getElementById('statSize').textContent = formatSize(data.total_size || 0);
+                document.getElementById('statLogins').textContent = data.login_count || 0;
+                document.getElementById('statSessions').textContent = data.active_sessions || 0;
+            } catch {}
+            
+            try {
+                const data = await apiRequest('/admin/login-history');
+                const tbody = document.getElementById('historyBody');
+                if (!data.history?.length) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="history-empty">暂无记录</td></tr>';
+                } else {
+                    tbody.innerHTML = data.history.map(r => `
+                        <tr>
+                            <td>${formatTime(r.time)}</td>
+                            <td>${r.ip}</td>
+                            <td><span class="status-badge ${r.success ? 'success' : 'fail'}">${r.success ? '成功' : '失败'}</span></td>
+                        </tr>
+                    `).join('');
+                }
+            } catch {}
+        }
+
+        function formatSize(bytes) {
+            if (bytes === 0) return '0 B';
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            if (bytes < 1024 * 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+            return (bytes / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+        }
+
+        function formatTime(iso) {
+            const d = new Date(iso);
+            return d.toLocaleString('zh-CN', {month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'});
+        }
+
+        // ============= FOLDERS =============
+        async function loadFolders() {
+            try {
+                const data = await apiRequest(`${API}/folders`);
+                foldersCache = data.folders || [];
+                const folderList = document.getElementById('folderList');
+                
+                let html = `<div class="folder-item ${currentFolder === '' ? 'active' : ''}" onclick="selectFolder('')">
+                    <div class="folder-name"><span>📁 全部图片</span></div>
+                </div>`;
+                
+                foldersCache.forEach(f => {
+                    html += `<div class="folder-item ${currentFolder === f.id ? 'active' : ''}" onclick="selectFolder('${f.id}')">
+                        <div class="folder-name"><span>📂 ${f.name}</span></div>
+                        <button class="folder-delete" onclick="event.stopPropagation();deleteFolder('${f.id}')">✕</button>
+                    </div>`;
+                });
+                
+                folderList.innerHTML = html;
+            } catch {}
+        }
+
+        function selectFolder(folderId) {
+            currentFolder = folderId;
+            currentPage = 1; // Reset to first page
+            loadFolders();
+            loadImages();
+        }
+
+        async function createFolder() {
+            const name = document.getElementById('newFolderName').value.trim();
+            if (!name) return;
+            
+            try {
+                await apiRequest('/admin/folders', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({name})
+                });
+                showToast('文件夹已创建');
+                document.getElementById('newFolderName').value = '';
+                loadFolders();
+            } catch (e) {
+                showToast('创建失败');
+            }
+        }
+
+        async function deleteFolder(folderId) {
+            if (!confirm('删除文件夹？里面的图片会移到"全部图片"')) return;
+            
+            try {
+                await apiRequest(`/admin/folders/${folderId}`, {method: 'DELETE'});
+                showToast('文件夹已删除');
+                if (currentFolder === folderId) currentFolder = '';
+                loadFolders();
+                loadImages();
+            } catch (e) {
+                showToast('删除失败');
+            }
+        }
+
+        // ============= IMAGES =============
+        async function loadImages() {
+            try {
+                const sortParams = `&sort=${currentSort.split('-')[0]}&order=${currentSort.split('-')[1]}`;
+                const url = currentFolder 
+                    ? `${API}/resources?folder=${currentFolder}&page=${currentPage}&limit=50${sortParams}`
+                    : `${API}/resources?page=${currentPage}&limit=50${sortParams}`;
+                const data = await apiRequest(url);
+                const resources = data.resources || [];
+                totalPages = data.pages || 1;
+                
+                const grid = document.getElementById('imageGrid');
+                const empty = document.getElementById('emptyState');
+                const count = document.getElementById('imageCount');
+                const title = document.getElementById('currentFolderName');
+                const pagination = document.getElementById('pagination');
+                
+                // Update title based on current folder
+                if (currentFolder) {
+                    const folder = foldersCache.find(f => f.id === currentFolder);
+                    title.textContent = `📂 ${folder?.name || '文件夹'}`;
+                } else {
+                    title.textContent = '🖼️ 全部图片';
+                }
+
+                if (!resources.length) {
+                    grid.innerHTML = '';
+                    empty.style.display = 'block';
+                    document.getElementById('emptyText').textContent = currentFolder ? '文件夹暂无图片' : '暂无图片';
+                    count.textContent = '';
+                    pagination.innerHTML = '';
+                    return;
+                }
+
+                empty.style.display = 'none';
+                count.textContent = `${data.total || 0} 张图片，共 ${totalPages} 页`;
+
+                grid.innerHTML = resources.map(r => `
+                    <div class="image-card">
+                        <div class="image-preview" onclick="openLightbox('${r.url}')">
+                            <img src="${r.url}" alt="${r.name}" loading="lazy">
+                        </div>
+                        <div class="image-info">
+                            <div class="image-name" title="${r.name}">${r.name}</div>
+                            <div class="image-meta">${formatSize(r.size)} · ${r.ext}</div>
+                            <div class="image-actions">
+                                <button class="btn-copy" onclick="copyUrl('${r.url}')">📋 复制</button>
+                                <button class="btn-copy" onclick="openMoveModal('${r.id}', '${r.name}')">📁 移动</button>
+                                <button class="btn-delete" onclick="deleteImg('${r.id}', '${r.name}')">🗑️</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Render pagination
+                pagination.innerHTML = `
+                    <button onclick="goToPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>上一页</button>
+                    <span class="page-info">第 ${currentPage} / ${totalPages} 页</span>
+                    <button onclick="goToPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>下一页</button>
+                `;
+            } catch (e) {
+                console.error(e);
+            }
+        }
+        
+        function changeSort() {
+            currentSort = document.getElementById('sortSelect').value;
+            currentPage = 1;
+            loadImages();
+        }
+        
+        function goToPage(page) {
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            loadImages();
+        }
+        
+        async function openMoveModal(id, name) {
+            moveTargetId = id;
+            const select = document.getElementById('moveFolderSelect');
+            
+            // Load folders if not cached
+            if (!foldersCache.length) {
+                const data = await apiRequest(`${API}/folders`);
+                foldersCache = data.folders || [];
+            }
+            
+            let options = `<option value="">📁 根目录（全部图片）</option>`;
+            foldersCache.forEach(f => {
+                options += `<option value="${f.id}" ${f.id === currentFolder ? 'disabled' : ''}>📂 ${f.name}</option>`;
+            });
+            select.innerHTML = options;
+            
+            document.getElementById('moveModal').classList.add('active');
+        }
+        
+        function closeMoveModal() {
+            document.getElementById('moveModal').classList.remove('active');
+            moveTargetId = '';
+        }
+        
+        async function confirmMove() {
+            const folder = document.getElementById('moveFolderSelect').value;
+            try {
+                await apiRequest(`${API}/resources/${moveTargetId}/move`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({folder})
+                });
+                showToast('已移动到 ' + (folder ? foldersCache.find(f=>f.id===folder)?.name || '文件夹' : '根目录'));
+                closeMoveModal();
+                loadImages();
+                loadFolders();
+            } catch (e) {
+                showToast('移动失败');
+            }
+        }
+
+        function copyUrl(url) {
+            const fullUrl = baseUrl ? baseUrl.replace(/\/$/, '') + url : location.origin + url;
+            navigator.clipboard.writeText(fullUrl);
+            showToast('URL 已复制');
+        }
+        
+        async function loadBaseUrl() {
+            try {
+                const data = await apiRequest('/admin/baseurl');
+                baseUrl = data.baseurl || '';
+                document.getElementById('baseUrlInput').value = baseUrl;
+            } catch {}
+        }
+        
+        async function saveBaseUrl() {
+            const url = document.getElementById('baseUrlInput').value.trim();
+            try {
+                await apiRequest('/admin/baseurl', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({baseurl: url})
+                });
+                baseUrl = url;
+                showToast('设置已保存');
+            } catch (e) {
+                showToast('保存失败');
+            }
+        }
+
+        async function deleteImg(id, name) {
+            if (!confirm(`删除 "${name}"？`)) return;
+            try {
+                await apiRequest(`${API}/resources/${id}`, {method: 'DELETE'});
+                showToast('已删除');
+                loadImages();
+                loadFolders(); // Update counts
+            } catch (e) {
+                showToast('删除失败');
+            }
+        }
+
+        // ============= LIGHTBOX =============
+        function openLightbox(url) {
+            document.getElementById('lightboxImg').src = url;
+            document.getElementById('lightbox').classList.add('active');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+        }
+
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+        // ============= SETTINGS =============
+        async function loadApiKeys() {
+            try {
+                const data = await apiRequest('/admin/keys');
+                const list = document.getElementById('apiKeyList');
+                list.innerHTML = data.keys.length 
+                    ? data.keys.map(k => `<div class="key-item" onclick="copyKey('${k.key}')" title="点击复制: ${k.key}">
+                        <div>
+                            <div style="font-weight:500">${k.name}</div>
+                            <code style="font-size:0.75rem;color:var(--text-secondary)">${k.key}</code>
+                        </div>
+                        <button onclick="event.stopPropagation();removeApiKey('${k.key}')">删除</button>
+                    </div>`).join('')
+                    : '<div style="color:var(--text-secondary);font-size:0.875rem;">暂无 API Keys，点击上方按钮生成</div>';
+            } catch {}
+        }
+
+        function copyKey(key) {
+            navigator.clipboard.writeText(key);
+            showToast('API Key 已复制');
+        }
+
+        async function addApiKey() {
+            const name = document.getElementById('newKeyName').value.trim() || 'Key-' + Date.now().toString(36);
+            try {
+                const data = await apiRequest('/admin/keys', {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({name})
+                });
+                document.getElementById('newKeyName').value = '';
+                loadApiKeys();
+                navigator.clipboard.writeText(data.key);
+                showToast('API Key 已生成并复制到剪贴板');
+            } catch (e) { showToast('生成失败'); }
+        }
+
+        async function removeApiKey(key) {
+            if (!confirm('删除此 API Key？')) return;
+            try {
+                await apiRequest('/admin/keys', {method: 'DELETE', headers: {'Content-Type':'application/json'}, body: JSON.stringify({key})});
+                showToast('已删除');
+                loadApiKeys();
+            } catch (e) { showToast('删除失败'); }
+        }
+
+        async function changePassword() {
+            const oldPwd = document.getElementById('oldPassword').value;
+            const newPwd = document.getElementById('newPassword').value;
+            if (!oldPwd || !newPwd) return showToast('请填写所有字段');
+            try {
+                await apiRequest('/admin/password', {method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({old_password: oldPwd, new_password: newPwd})});
+                showToast('密码已修改');
+                doLogout();
+            } catch (e) { showToast(e.message || '修改失败'); }
+        }
+
+        // Init
+        checkAuth();
+    </script>
+</body>
+</html>
